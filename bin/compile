@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -e
+
+BUILD_DIR=$1
+CACHE_DIR=$2
+
+ODBC_DIR="$BUILD_DIR/odbc"
+mkdir -p "$ODBC_DIR/lib" "$ODBC_DIR/etc"
+
+echo "-----> Installing unixODBC"
+apt-get update
+apt-get download unixodbc unixodbc-dev
+dpkg-deb -x unixodbc*.deb "$ODBC_DIR"
+dpkg-deb -x unixodbc-dev*.deb "$ODBC_DIR"
+
+echo "-----> Installing Microsoft ODBC Driver 18 for SQL Server"
+# Download Microsoft driver (Deb packages)
+curl -sSL -o msodbcsql18.deb \
+  https://packages.microsoft.com/debian/10/prod/pool/main/m/msodbcsql18/msodbcsql18_18.0.1.1-1_amd64.deb
+
+dpkg-deb -x msodbcsql18.deb "$ODBC_DIR"
+
+echo "-----> Writing ODBC configuration files"
+cat > "$ODBC_DIR/etc/odbcinst.ini" <<EOF
+[ODBC Driver 18 for SQL Server]
+Description=MS ODBC Driver 18 for SQL Server
+Driver=$ODBC_DIR/opt/microsoft/msodbcsql18/lib64/libmsodbcsql-18.so
+EOF
+
+cat > "$ODBC_DIR/etc/odbc.ini" <<EOF
+[SQLServer]
+Driver=ODBC Driver 18 for SQL Server
+Server=\${SQL_SERVER}
+Database=\${SQL_DATABASE}
+EOF
+
+echo "-----> Setting environment variables"
+mkdir -p "$BUILD_DIR/.profile.d"
+
+cat > "$BUILD_DIR/.profile.d/odbc.sh" <<EOF
+export ODBCSYSINI="$ODBC_DIR/etc"
+export ODBCINI="$ODBC_DIR/etc/odbc.ini"
+export LD_LIBRARY_PATH="$ODBC_DIR/usr/lib/x86_64-linux-gnu:$ODBC_DIR/lib:$ODBC_DIR/opt/microsoft/msodbcsql18/lib64"
+EOF

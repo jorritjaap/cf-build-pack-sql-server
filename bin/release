@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+cat << EOF
+---
+config_vars:
+  ODBC_DRIVER: "ODBC Driver 18 for SQL Server"
+EOF

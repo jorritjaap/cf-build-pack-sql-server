@@ -1,0 +1,9 @@
+--- # Example manifest.yml for deploying an app with cf-odbc-buildpack
+applications:
+  - name: my-app
+    buildpacks:
+      - cf-odbc-buildpack
+      - python_buildpack   # or java_buildpack, nodejs_buildpack, etc.
+    env:
+      SQL_SERVER: "tcp:myserver.database.windows.net,1433"
+      SQL_DATABASE: "MyDB"

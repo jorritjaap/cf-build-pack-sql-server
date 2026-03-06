@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Always detect — this buildpack does not depend on app contents
+echo "odbc"
+exit 0
